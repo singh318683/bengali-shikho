@@ -39,6 +39,13 @@ npm run sync
 ```
 Then press Run in Xcode again.
 
+## Ads (AdMob)
+- One full-screen ad after a finished lesson: not after the first lesson, and at most one every 3 minutes.
+- `config.js` > `admob.testing: true` shows Google's sample ads. Set it to `false` only for the App Store build, then `npm run sync`.
+- In App Store Connect, update App Privacy to declare the data Google AdMob collects.
+- In AdMob > Privacy & messaging, create the European consent message, or consent is never asked.
+- If an upload is rejected for a missing `NSUserTrackingUsageDescription`, tell Claude before adding it.
+
 ## Send it to testers with TestFlight
 1. In App Store Connect, create a new app with the bundle identifier `com.ikshana.bengalishikho`. If "Bengali Shikho" is already taken as the app name, use "Learn Bengali: Shikho" instead, matching the naming used for the Gujarati, Punjabi, Telugu and Tamil apps.
 2. In Xcode choose "Any iOS Device (arm64)" as the target, then Product > Archive.

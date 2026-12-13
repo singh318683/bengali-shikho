@@ -14,5 +14,15 @@ window.APP_CONFIG = {
 
   // Paste a Google Form / Tally / email link here to show a "Send feedback" button to testers.
   // Example: 'https://forms.gle/xxxx' or 'mailto:you@example.com?subject=Bengali%20app%20feedback'
-  feedbackUrl: ''
+  feedbackUrl: '',
+
+  // Ads in the iPhone app (the website never shows them).
+  admob: {
+    enabled: true,
+    // true = Google's sample ads. Set to false ONLY for the App Store build.
+    // Never tap your own real ads; AdMob can suspend the account for it.
+    testing: true,
+    interstitialId: 'ca-app-pub-7991398343029209/8556584073',
+    minGapSeconds: 180
+  }
 };
