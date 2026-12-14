@@ -1,6 +1,7 @@
 /*
   Native Android changes, after "npx cap add android" and on every "npm run sync:android":
-    1. RECORD_AUDIO, the advertising-id permission, and the AdMob app id.
+    1. RECORD_AUDIO, MODIFY_AUDIO_SETTINGS (Capacitor requests both together),
+       the advertising-id permission, and the AdMob app id.
        The app id is read from config.js (admob.androidAppId) so that file is the
        only place to paste the real Android AdMob app id.
     2. minSdk 24, compileSdk/targetSdk 36.
@@ -60,6 +61,7 @@ function patchManifest(appId) {
   if (!fs.existsSync(manifestPath)) fail('Missing ' + manifestPath + '. Run npx cap add android first.');
   let xml = read(manifestPath);
   xml = ensurePermission(xml, 'android.permission.RECORD_AUDIO');
+  xml = ensurePermission(xml, 'android.permission.MODIFY_AUDIO_SETTINGS');
   xml = ensurePermission(xml, 'com.google.android.gms.permission.AD_ID');
   const meta = '<meta-data android:name="' + ADMOB_META + '" android:value="' + appId + '"/>';
   if (xml.includes(ADMOB_META)) {
@@ -71,7 +73,7 @@ function patchManifest(appId) {
     xml = xml.replace(/<application\b[^>]*>/, (open) => open + '\n        ' + meta);
   }
   write(manifestPath, xml);
-  console.log('AndroidManifest.xml patched (microphone, AD_ID, AdMob app id).');
+  console.log('AndroidManifest.xml patched (microphone, MODIFY_AUDIO_SETTINGS, AD_ID, AdMob app id).');
 }
 
 function patchSdkLevels() {

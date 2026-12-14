@@ -179,11 +179,34 @@
     if (rec.url) URL.revokeObjectURL(rec.url);
     rec.state = 'idle'; rec.mr = null; rec.stream = null; rec.chunks = []; rec.url = null; rec.ex = null;
   }
+  function micBlockedMessage() {
+    const Cap = window.Capacitor;
+    const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+    if (native) {
+      return 'The microphone is blocked. Allow it in your phone\'s settings: Settings > Apps > Bengali Shikho > Permissions.';
+    }
+    return 'The microphone is blocked. Allow it in your browser settings to practise speaking.';
+  }
+  let androidMic = null;
+  function ensureAndroidMic() {
+    const Cap = window.Capacitor;
+    if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform() || !Cap.getPlatform || Cap.getPlatform() !== 'android') {
+      return Promise.resolve();
+    }
+    if (!androidMic && typeof Cap.registerPlugin === 'function') androidMic = Cap.registerPlugin('Microphone');
+    if (!androidMic || typeof androidMic.request !== 'function') return Promise.resolve();
+    return androidMic.request().catch((err) => {
+      const code = err && err.code;
+      const msg = String((err && err.message) || err || '');
+      if (code === 'UNIMPLEMENTED' || msg.indexOf('not implemented') !== -1) return;
+      throw err;
+    });
+  }
   function startRec() {
     stopAudio();
     const ex = session && session.queue[session.qi];
     if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    ensureAndroidMic().then(() => navigator.mediaDevices.getUserMedia({ audio: true })).then((stream) => {
       rec.stream = stream; rec.chunks = []; rec.ex = ex;
       const mr = new MediaRecorder(stream);
       rec.mr = mr;
@@ -201,7 +224,7 @@
       render();
     }).catch(() => {
       rec.state = 'idle';
-      toast('The microphone is blocked. Allow it in your browser settings to practise speaking.');
+      toast(micBlockedMessage());
       render();
     });
   }
