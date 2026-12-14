@@ -1,5 +1,5 @@
 /*
-  AdMob for the iPhone app: one full-screen ad after every finished lesson.
+  AdMob for the native apps: one full-screen ad after every finished lesson.
   Does nothing in a web browser. Settings are in config.js (admob).
 */
 (function () {
@@ -8,7 +8,10 @@
   const CFG = (window.APP_CONFIG || {}).admob || {};
   const Cap = window.Capacitor;
   const AdMob = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.AdMob;
-  const on = !!(AdMob && CFG.enabled && CFG.interstitialId);
+  // iOS keeps interstitialId. Android must use its own unit (demo ids until Neetu creates one).
+  const platform = (Cap && typeof Cap.getPlatform === 'function') ? Cap.getPlatform() : 'web';
+  const adId = platform === 'android' ? CFG.androidInterstitialId : CFG.interstitialId;
+  const on = !!(AdMob && CFG.enabled && adId);
 
   let ready = false;
   let loading = false;
@@ -20,7 +23,7 @@
     if (!canRequest || ready || loading) return;
     loading = true;
     // npa: non-personalised ads only, so the app never asks to track the user.
-    AdMob.prepareInterstitial({ adId: CFG.interstitialId, isTesting: !!CFG.testing, npa: true })
+    AdMob.prepareInterstitial({ adId: adId, isTesting: !!CFG.testing, npa: true })
       .then(() => { ready = true; console.log('Ads: ad loaded'); }, (e) => { console.warn('Ads: ad did not load: ' + (e && e.message)); })
       .then(() => { loading = false; });
   }

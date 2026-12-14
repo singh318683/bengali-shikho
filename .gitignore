@@ -1,0 +1,3 @@
+# Capacitor install and the generated web bundle. Recreate with npm install and npm run sync:android.
+ios-app/node_modules/
+ios-app/www/

@@ -131,6 +131,12 @@
   --leaf-tint: #DBEFE5;
   --font-ui: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-bn: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+  /* env() is the iOS inset. Capacitor sets --safe-area-inset-* on Android.
+     max() uses whichever one is set, so the Continue bar is not padded twice. */
+  --inset-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --inset-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --inset-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   --dots: radial-gradient(circle, rgba(255,255,255,.5) 1.5px, transparent 2.2px) 0 0 / 16px 16px,
           radial-gradient(circle, rgba(255,255,255,.5) 1.5px, transparent 2.2px) 8px 8px / 16px 16px;
 }
@@ -223,7 +229,7 @@ button { font-family: inherit; }
 .hero {
   background: var(--dots), var(--maroon);
   color: #fff;
-  padding: calc(18px + env(safe-area-inset-top)) 22px 64px;
+  padding: calc(18px + var(--inset-top)) calc(22px + var(--inset-right)) 64px calc(22px + var(--inset-left));
   border-radius: 0 0 26px 26px;
 }
 .stats { display: flex; gap: 8px; justify-content: flex-end; }
@@ -231,7 +237,7 @@ button { font-family: inherit; }
 .wordmark { font: 800 68px/1.15 var(--font-bn); color: var(--turmeric); margin-top: 6px; }
 .hero-sub { color: #EEDFDB; max-width: 30ch; }
 
-.home-body { padding: 0 18px 32px; }
+.home-body { padding: 0 calc(18px + var(--inset-right)) calc(32px + var(--inset-bottom)) calc(18px + var(--inset-left)); }
 .resume {
   display: flex; align-items: center; gap: 14px;
   background: #fff; border: 2px solid var(--maroon); border-radius: 12px;
@@ -290,7 +296,7 @@ button { font-family: inherit; }
 
 /* ---------- lesson ---------- */
 .lesson { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-.top { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 6px; }
+.top { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--inset-top)) calc(14px + var(--inset-right)) 6px calc(14px + var(--inset-left)); }
 .x { border: 0; background: none; width: 44px; height: 44px; font-size: 22px; color: var(--muted); cursor: pointer; border-radius: 50%; }
 .bar { flex: 1; height: 12px; background: var(--rule); border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--turmeric); border-radius: 99px; transition: width .25s; }
@@ -325,7 +331,7 @@ button { font-family: inherit; }
 .dock {
   position: sticky; bottom: 0; display: grid; gap: 10px;
   background: #fff; border-top: 2px solid var(--rule);
-  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  padding: 14px calc(18px + var(--inset-right)) calc(14px + var(--inset-bottom)) calc(18px + var(--inset-left));
 }
 .dock.good { background: var(--leaf-tint); border-color: var(--leaf); }
 .dock.bad { background: var(--indigo-tint); border-color: var(--indigo); }
@@ -343,7 +349,7 @@ button { font-family: inherit; }
 .xp { font: 700 22px var(--font-ui); color: var(--turmeric-deep); }
 
 /* ---------- content review ---------- */
-.rv { padding: calc(16px + env(safe-area-inset-top)) 16px 40px; }
+.rv { padding: calc(16px + var(--inset-top)) calc(16px + var(--inset-right)) calc(40px + var(--inset-bottom)) calc(16px + var(--inset-left)); }
 .rv h1 { font: 800 28px/1.2 var(--font-bn); color: var(--maroon); margin-bottom: 6px; }
 .rv p { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
 .rv-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
@@ -358,7 +364,7 @@ button { font-family: inherit; }
 .rv code { font-size: 12px; color: var(--muted); }
 
 .toast {
-  position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(100px + var(--inset-bottom)); transform: translateX(-50%);
   background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px;
   max-width: min(90vw, 420px); font-size: 15px; z-index: 20; text-align: center;
 }

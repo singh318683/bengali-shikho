@@ -19,6 +19,7 @@
     return b;
   };
   const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const scriptOf = (it) => (it && (it.bn || it.gu)) || '';
   const pad = (n) => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
@@ -145,7 +146,7 @@
     if (!synth) { toast('This browser cannot play audio.'); return; }
     refreshVoices();
     const v = guVoice();
-    if (!v) { toast('No Gujarati voice on this device. The audio files are needed here.'); return; }
+    if (!v) { toast('No Bengali voice on this device. The audio files are needed here.'); return; }
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = slow ? 0.55 : 0.85;
@@ -157,7 +158,7 @@
     stopAudio();
     if (CFG.useRecordedAudio) {
       let fell = false;
-      const fallback = () => { if (!fell) { fell = true; speakTTS(it.gu, slow, onend); } };
+      const fallback = () => { if (!fell) { fell = true; speakTTS(scriptOf(it), slow, onend); } };
       const a = new Audio((CFG.audioDir || 'audio/') + it.id + (slow ? '-slow' : '') + '.mp3');
       current = a;
       a.addEventListener('error', fallback);
@@ -166,7 +167,7 @@
       if (p && p.catch) p.catch(fallback);
       return;
     }
-    speakTTS(it.gu, slow, onend);
+    speakTTS(scriptOf(it), slow, onend);
   }
 
   /* ---------- microphone recording (practise speaking) ---------- */
@@ -312,7 +313,7 @@
     }
     if (!CFG.useRecordedAudio && !guVoice()) {
       h += '<p class="note">' + (synth
-        ? 'This device has no Gujarati voice, so the sound buttons stay silent. Audio files fix this: set useRecordedAudio to true in config.js.'
+        ? 'This device has no Bengali voice, so the sound buttons stay silent. Audio files fix this: set useRecordedAudio to true in config.js.'
         : 'This browser cannot play audio, so the sound buttons will not work.') + '</p>';
     }
     C.levels.forEach((lv) => {
@@ -333,7 +334,7 @@
     });
     if (CFG.showTestingTools !== false) h += '<details class="tools"' + (toolsOpen ? ' open' : '') + '><summary>Testing tools</summary>' +
       '<label class="check"><input type="checkbox" data-a="toggle-unlock"' + (P.unlockAll ? ' checked' : '') + '> Unlock all lessons</label>' +
-      '<label class="check"><input type="checkbox" data-a="toggle-script"' + (P.showScript ? ' checked' : '') + '> Show Gujarati script</label>' +
+      '<label class="check"><input type="checkbox" data-a="toggle-script"' + (P.showScript ? ' checked' : '') + '> Show Bengali script</label>' +
       '<button class="link" data-a="review">Open the content review list</button>' +
       (CFG.feedbackUrl ? '<a class="link" href="' + esc(CFG.feedbackUrl) + '" target="_blank" rel="noopener">Send feedback</a>' : '') +
       '<button class="link danger" data-a="reset">Reset my progress</button></details>';
@@ -356,7 +357,7 @@
   }
 
   const phraseTile = (it, stamp) => '<div class="tile roman ' + romSize(it.rom) + (stamp ? ' stamp' : '') + '">' + esc(it.rom) + '</div>';
-  const scriptLine = (it) => (P.showScript ? '<p class="bn-line bn" lang="bn">' + esc(it.gu) + '</p>' : '');
+  const scriptLine = (it) => (P.showScript ? '<p class="bn-line bn" lang="bn">' + esc(scriptOf(it)) + '</p>' : '');
   const soundButtons = (it) =>
     '<div class="row-btns"><button class="btn ghost listen" data-a="speak" data-id="' + it.id + '">Listen</button>' +
     '<button class="btn ghost slow" data-a="speak-slow" data-id="' + it.id + '">Slow</button></div>';
@@ -384,7 +385,7 @@
     } else {
       body = '<span class="say">' + esc(it.rom) + '</span> means ' + esc(it.en) + '.';
     }
-    if (P.showScript) body += ' <span class="bn" lang="bn">' + esc(it.gu) + '</span>';
+    if (P.showScript) body += ' <span class="bn" lang="bn">' + esc(scriptOf(it)) + '</span>';
     return '<strong>' + (ok ? 'Correct' : 'Not quite') + '</strong>' + body;
   }
 
@@ -457,13 +458,13 @@
 
   function reviewView() {
     let h = '<div class="rv"><h1>Content review</h1>' +
-      '<p>For a native speaker to check. Read each row and note anything wrong: the Gujarati spelling, the transliteration, the meaning, or how it sounds in the audio. Highlighted rows are the ones we are least sure about. Audio files are named from the "said as" text.</p>' +
+      '<p>For a native speaker to check. Read each row and note anything wrong: the Bengali spelling, the transliteration, the meaning, or how it sounds in the audio. Highlighted rows are the ones we are least sure about. Audio files are named from the "said as" text.</p>' +
       '<div class="rv-actions"><button class="btn" data-a="copy-csv">Copy as CSV</button><button class="btn ghost" data-a="home">Back to the course</button></div>';
     lessons.forEach((l) => {
       if (!l.items) return;
-      h += '<h2>' + esc(l.title) + '</h2><div class="rv-scroll"><table><thead><tr><th>Said as</th><th>Gujarati</th><th>Meaning</th><th>Audio file</th></tr></thead><tbody>';
+      h += '<h2>' + esc(l.title) + '</h2><div class="rv-scroll"><table><thead><tr><th>Said as</th><th>Bengali</th><th>Meaning</th><th>Audio file</th></tr></thead><tbody>';
       l.items.forEach((it) => {
-        h += '<tr' + (it.check ? ' class="flag"' : '') + '><td>' + esc(it.rom) + '</td><td class="bn" lang="bn">' + esc(it.gu) + '</td><td>' + esc(it.en) + (it.check ? ' <strong>(please check)</strong>' : '') + '</td><td><code>' + it.id + '.mp3</code></td></tr>';
+        h += '<tr' + (it.check ? ' class="flag"' : '') + '><td>' + esc(it.rom) + '</td><td class="bn" lang="bn">' + esc(scriptOf(it)) + '</td><td>' + esc(it.en) + (it.check ? ' <strong>(please check)</strong>' : '') + '</td><td><code>' + it.id + '.mp3</code></td></tr>';
       });
       h += '</tbody></table></div>';
       if (l.pairItems.length) {
@@ -474,8 +475,8 @@
   }
   function copyCsv() {
     const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
-    const lines = [['audio_file', 'lesson', 'said_as', 'gujarati', 'meaning', 'needs_native_check'].map(q).join(',')];
-    lessons.forEach((l) => (l.items || []).forEach((it) => lines.push([it.id + '.mp3', l.title, it.rom, it.gu, it.en, it.check ? 'yes' : ''].map(q).join(','))));
+    const lines = [['audio_file', 'lesson', 'said_as', 'bengali', 'meaning', 'needs_native_check'].map(q).join(',')];
+    lessons.forEach((l) => (l.items || []).forEach((it) => lines.push([it.id + '.mp3', l.title, it.rom, scriptOf(it), it.en, it.check ? 'yes' : ''].map(q).join(','))));
     const text = lines.join('\n');
     const fallback = () => {
       const ta = document.createElement('textarea');

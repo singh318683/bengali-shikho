@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bengali Shikho</string>
+    <string name="title_activity_main">Bengali Shikho</string>
+    <string name="package_name">com.ikshana.bengalishikho</string>
+    <string name="custom_url_scheme">com.ikshana.bengalishikho</string>
+</resources>

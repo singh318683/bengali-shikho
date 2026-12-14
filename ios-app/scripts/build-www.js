@@ -1,5 +1,5 @@
 /*
-  Copies the web app (one folder up) into ios-app/www, which Capacitor bundles inside the iOS app.
+  Copies the web app (one folder up) into ios-app/www, which Capacitor bundles inside the iOS and Android apps.
   Run with: npm run build:www   (npm run sync does this for you)
 */
 const fs = require('fs');

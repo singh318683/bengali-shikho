@@ -25,6 +25,7 @@ the same slug() logic app.js uses:
     audio-new/<slug>-slow.mp3    slower, for learners
 
 Reads its word list from data/items.json (kept in sync with data/bengali.js).
+Each item uses "bn" for the Bengali line. The old key "te" is still accepted.
 """
 import argparse
 import asyncio
@@ -56,13 +57,13 @@ def slug(text: str) -> str:
 
 async def list_voices():
     voices = await edge_tts.list_voices()
-    ta_voices = [v for v in voices if v["Locale"].lower() == "ta-in"]
-    if not ta_voices:
+    bn_voices = [v for v in voices if v["Locale"].lower() == "bn-in"]
+    if not bn_voices:
         print("No bn-IN voices were returned by edge-tts right now.")
         print("Full locale list sample:", sorted({v['Locale'] for v in voices})[:20], "...")
         return
     print("Bengali (bn-IN) voices available:")
-    for v in ta_voices:
+    for v in bn_voices:
         print(f"  {v['ShortName']}  ({v['Gender']})")
 
 
@@ -83,16 +84,20 @@ async def generate(voice: str):
     done = 0
     failed = []
     for item in items:
-        ta, rom = item["te"], item["rom"]
+        # `bn` is the Bengali line. `te` is the old key, still accepted.
+        bn, rom = item.get("bn") or item.get("te") or "", item["rom"]
         base = slug(rom)
+        if not bn:
+            failed.append((rom, "missing Bengali text (bn or te)"))
+            continue
         if not base:
             failed.append((rom, "empty slug"))
             continue
         normal_path = OUT_DIR / f"{base}.mp3"
         slow_path = OUT_DIR / f"{base}-slow.mp3"
         try:
-            await synth(ta, voice, NORMAL_RATE, normal_path)
-            await synth(ta, voice, SLOW_RATE, slow_path)
+            await synth(bn, voice, NORMAL_RATE, normal_path)
+            await synth(bn, voice, SLOW_RATE, slow_path)
             done += 1
             print(f"  [{done}/{len(items)}] {base}")
         except Exception as e:
