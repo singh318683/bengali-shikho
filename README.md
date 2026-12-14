@@ -64,23 +64,18 @@ Then in Android Studio: File > Open, and choose the `ios-app/android` folder (no
 2. Create an upload keystore, or choose the one you already use. Keep the keystore and passwords out of git.
 3. Upload the `.aab`. Play App Signing signs the copy users download.
 
-### Where to put the real AdMob ids
-Android is using Google's official demo ids until an Android AdMob app exists. They always serve test ads. Do not ship them.
+### AdMob ids
+The live Android app id and interstitial are in `config.js` (`admob.androidAppId`, `admob.androidInterstitialId`). The iOS unit stays `admob.interstitialId`. Do not reuse one platform's unit on the other.
 
-Edit `config.js` at the repo root. That is the only file to change:
+`admob.testing: true` requests Google's sample ads and does not send the live Android unit. Set it to `false` only for the store build, then `npm run sync:android`. Never tap your own live ads.
 
-- `admob.androidAppId` — the Android AdMob **app** id (`ca-app-pub-…~…`)
-- `admob.androidInterstitialId` — the Android **interstitial** unit (`ca-app-pub-…/…`)
-
-Leave `admob.interstitialId` as the iOS unit. Do not reuse the iOS ids on Android. Leave `admob.testing` set to `false` for the store build.
-
-Then, from `ios-app`:
+If you change `androidAppId`, run this from `ios-app` so the manifest matches:
 
 ```
 npm run sync:android
 ```
 
-That writes `androidAppId` into `AndroidManifest.xml`. In AdMob > Privacy & messaging, also create the European consent message for the Android app, or the consent form is never shown.
+In AdMob > Privacy & messaging, create the European consent message for the Android app, or the consent form is never shown.
 
 ### Check these on a phone
 - Listen and Slow play (media volume, not the ringer)
