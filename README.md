@@ -60,6 +60,8 @@ npm run add:android
 Then in Android Studio: File > Open, and choose the `ios-app/android` folder (not the repo root). Let Gradle sync. Run on a phone or emulator.
 
 ### Signed app bundle for Play
+Store text, Data safety answers, and the content-rating choices are in `docs/play-store-listing.md`. `npm run sync:android` sets versionCode 1 and versionName from `ios-app/package.json` (1.1.0). Leave `admob.testing` false for the store build.
+
 1. Build > Generate Signed App Bundle / APK > Android App Bundle.
 2. Create an upload keystore, or choose the one you already use. Keep the keystore and passwords out of git.
 3. Upload the `.aab`. Play App Signing signs the copy users download.

@@ -4,7 +4,7 @@
        the advertising-id permission, and the AdMob app id.
        The app id is read from config.js (admob.androidAppId) so that file is the
        only place to paste the real Android AdMob app id.
-    2. minSdk 24, compileSdk/targetSdk 36.
+    2. minSdk 24, compileSdk/targetSdk 36, versionCode 1, versionName from package.json.
     3. Native libraries stored uncompressed so the bundle is 16 KB page-size aligned.
     4. Adaptive icon and Android 12+ splash colors from ios-app/assets/icon-only.png.
        Splash background is #FBF6EE; the icon background is brand #A31621.
@@ -85,6 +85,22 @@ function patchSdkLevels() {
     .replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36');
   if (next !== s) write(variablesPath, next);
   console.log('SDK levels: min 24, compile/target 36.');
+}
+
+function patchVersion() {
+  if (!fs.existsSync(gradlePath)) fail('No app/build.gradle; version was not set.');
+  const pkgPath = path.join(__dirname, '..', 'package.json');
+  const version = JSON.parse(read(pkgPath)).version;
+  if (!version) fail('ios-app/package.json has no version.');
+  let s = read(gradlePath);
+  const next = s
+    .replace(/versionCode\s+\d+/, 'versionCode 1')
+    .replace(/versionName\s+"[^"]*"/, 'versionName "' + version + '"');
+  if (!/versionCode\s+1/.test(next) || !next.includes('versionName "' + version + '"')) {
+    fail('Could not set versionCode 1 and versionName "' + version + '" in app/build.gradle.');
+  }
+  if (next !== s) write(gradlePath, next);
+  console.log('App version: versionCode 1, versionName ' + version + '.');
 }
 
 function patch16Kb() {
@@ -191,6 +207,7 @@ async function main() {
   patchManifest(androidAppId());
   patchSdkLevels();
   patch16Kb();
+  patchVersion();
   patchColors();
   patchSplashTheme();
   await writeForegrounds();
