@@ -5,5 +5,14 @@
   "backgroundColor": "#FBF6EE",
   "ios": {
     "contentInset": "always"
+  },
+  "android": {
+    "backgroundColor": "#FBF6EE"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }

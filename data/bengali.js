@@ -16,8 +16,9 @@
   Bangladeshi pani) to match the bn-IN voice used for audio generation.
 */
 (function () {
-  const P = (bn, rom, en, check, note) => ({ gu: bn, rom, en, extra: '', note: note || '', check: !!check });
-  const N = (bn, rom, en, digit) => ({ gu: bn, rom, en, extra: digit, note: '', check: false });
+  // `bn` is the Bengali script. `gu` is the previous field name, kept so older reads still work.
+  const P = (bn, rom, en, check, note) => ({ bn, gu: bn, rom, en, extra: '', note: note || '', check: !!check });
+  const N = (bn, rom, en, digit) => ({ bn, gu: bn, rom, en, extra: digit, note: '', check: false });
 
   window.COURSE = {
     name: 'Bengali',

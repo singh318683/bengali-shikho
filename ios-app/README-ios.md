@@ -3,6 +3,18 @@
 This folder wraps the web app (one folder up) in a real iOS app using Capacitor.
 The lessons, fonts and audio are bundled inside the app, so it works offline.
 
+## Android
+The Android app lives in this same folder (`android/`). Build it on Windows with Android Studio. Full steps, including the signed Play bundle and where to paste real AdMob ids, are in the repository README under "Android app".
+
+From this folder:
+
+```
+npm install
+npm run sync:android
+```
+
+Then open the `android` folder in Android Studio (not the repo root). `www/` is generated and is not committed.
+
 ## What you need on the Mac
 - Xcode 26 or newer, opened once so it finishes installing its components
 - Node.js 22 or newer (`node -v` to check)

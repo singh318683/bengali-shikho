@@ -1,5 +1,5 @@
 /*
-  AdMob for the iPhone app: one full-screen ad after every finished lesson.
+  AdMob for the native apps: one full-screen ad after every finished lesson.
   Does nothing in a web browser. Settings are in config.js (admob).
 */
 (function () {
@@ -8,7 +8,15 @@
   const CFG = (window.APP_CONFIG || {}).admob || {};
   const Cap = window.Capacitor;
   const AdMob = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.AdMob;
-  const on = !!(AdMob && CFG.enabled && CFG.interstitialId);
+  // Google's Android interstitial demo unit. Used only while admob.testing is true.
+  const ANDROID_TEST_INTERSTITIAL = 'ca-app-pub-3940256099942544/1033173712';
+  const platform = (Cap && typeof Cap.getPlatform === 'function') ? Cap.getPlatform() : 'web';
+  const testing = !!CFG.testing;
+  const liveId = platform === 'android' ? CFG.androidInterstitialId : CFG.interstitialId;
+  // Testing must not send the live Android unit. On a device the plugin already
+  // treats as a test device (emulators), isTesting still loads whatever adId we pass.
+  const adId = (testing && platform === 'android') ? ANDROID_TEST_INTERSTITIAL : liveId;
+  const on = !!(AdMob && CFG.enabled && adId);
 
   let ready = false;
   let loading = false;
@@ -20,7 +28,7 @@
     if (!canRequest || ready || loading) return;
     loading = true;
     // npa: non-personalised ads only, so the app never asks to track the user.
-    AdMob.prepareInterstitial({ adId: CFG.interstitialId, isTesting: !!CFG.testing, npa: true })
+    AdMob.prepareInterstitial({ adId: adId, isTesting: testing, npa: true })
       .then(() => { ready = true; console.log('Ads: ad loaded'); }, (e) => { console.warn('Ads: ad did not load: ' + (e && e.message)); })
       .then(() => { loading = false; });
   }

@@ -16,12 +16,17 @@ window.APP_CONFIG = {
   // Example: 'https://forms.gle/xxxx' or 'mailto:you@example.com?subject=Bengali%20app%20feedback'
   feedbackUrl: '',
 
-  // Ads in the iPhone app (the website never shows them).
+  // Ads in the native apps (the website never shows them).
+  // iOS reads interstitialId. Android reads androidAppId and androidInterstitialId.
+  // androidAppId is copied into the manifest by ios-app/scripts/patch-android.js.
+  // After changing either Android id, run:  cd ios-app && npm run sync:android
   admob: {
     enabled: true,
-    // true = Google's sample ads. Set to false ONLY for the App Store build.
+    // true = Google's sample ads, never the live unit. Set to false ONLY for the store build.
     // Never tap your own real ads; AdMob can suspend the account for it.
     testing: false,
-    interstitialId: 'ca-app-pub-7991398343029209/8556584073'
+    interstitialId: 'ca-app-pub-7991398343029209/8556584073',
+    androidAppId: 'ca-app-pub-7991398343029209~5800121899',
+    androidInterstitialId: 'ca-app-pub-7991398343029209/1721276088'
   }
 };
