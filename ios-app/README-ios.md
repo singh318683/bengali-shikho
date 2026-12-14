@@ -40,7 +40,7 @@ npm run sync
 Then press Run in Xcode again.
 
 ## Ads (AdMob)
-- One full-screen ad after a finished lesson: not after the first lesson, and at most one every 3 minutes.
+- One full-screen ad after every finished lesson, when you leave the results screen.
 - `config.js` > `admob.testing: true` shows Google's sample ads. Set it to `false` only for the App Store build, then `npm run sync`.
 - In App Store Connect, update App Privacy to declare the data Google AdMob collects.
 - In AdMob > Privacy & messaging, create the European consent message, or consent is never asked.

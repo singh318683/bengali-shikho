@@ -1,5 +1,5 @@
 /*
-  AdMob for the iPhone app: one full-screen ad after a finished lesson.
+  AdMob for the iPhone app: one full-screen ad after every finished lesson.
   Does nothing in a web browser. Settings are in config.js (admob).
 */
 (function () {
@@ -13,7 +13,6 @@
   let ready = false;
   let loading = false;
   let canRequest = false;
-  let lastShown = 0;
   let pending = null;       // what to do once the ad is closed
   let privacyNeeded = false;
 
@@ -22,7 +21,7 @@
     loading = true;
     // npa: non-personalised ads only, so the app never asks to track the user.
     AdMob.prepareInterstitial({ adId: CFG.interstitialId, isTesting: !!CFG.testing, npa: true })
-      .then(() => { ready = true; }, (e) => { console.warn('Ad did not load', e); })
+      .then(() => { ready = true; console.log('Ads: ad loaded'); }, (e) => { console.warn('Ads: ad did not load: ' + (e && e.message)); })
       .then(() => { loading = false; });
   }
 
@@ -40,26 +39,28 @@
       privacyNeeded = info.privacyOptionsRequirementStatus === 'REQUIRED';
       canRequest = info.canRequestAds !== false;
     } catch (e) {
-      console.warn('Consent check failed, no ads this time', e);
-      return;
+      // Fails when AdMob has no consent message set up yet, or with no network.
+      // Carry on with non-personalised ads; Google limits them where consent is required.
+      console.warn('Ads: consent check failed: ' + (e && e.message));
+      canRequest = true;
     }
     try {
       await AdMob.initialize({ maxAdContentRating: 'General' });
       await AdMob.addListener('interstitialAdDismissed', closed);
       await AdMob.addListener('interstitialAdFailedToShow', closed);
       load();
-    } catch (e) { console.warn('Ads could not start', e); canRequest = false; }
+    } catch (e) { console.warn('Ads: could not start: ' + (e && e.message)); canRequest = false; }
   }
 
   window.ADS = {
     // Runs "then" right away, or after the ad is closed if one is shown.
-    afterLesson(lessonsDone, then) {
+    afterLesson(then) {
       if (pending) return;                       // an ad is already on its way up
-      const gap = (CFG.minGapSeconds == null ? 180 : CFG.minGapSeconds) * 1000;
-      // No ad after someone's very first lesson, and never two close together.
-      if (!on || !ready || lessonsDone < 2 || Date.now() - lastShown < gap) { then(); load(); return; }
+      if (!on || !ready) {
+        if (on) console.log('Ads: no ad ready yet');
+        then(); load(); return;
+      }
       ready = false;
-      lastShown = Date.now();
       pending = then;
       AdMob.showInterstitial().catch(closed);
     },

@@ -22,7 +22,6 @@ window.APP_CONFIG = {
     // true = Google's sample ads. Set to false ONLY for the App Store build.
     // Never tap your own real ads; AdMob can suspend the account for it.
     testing: true,
-    interstitialId: 'ca-app-pub-7991398343029209/8556584073',
-    minGapSeconds: 180
+    interstitialId: 'ca-app-pub-7991398343029209/8556584073'
   }
 };

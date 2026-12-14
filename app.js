@@ -240,7 +240,7 @@
   // Leaving the results screen is the only place an ad can appear.
   function afterAd(then) {
     stopAudio();
-    if (session && session.phase === 'result' && window.ADS) window.ADS.afterLesson(Object.keys(P.done).length, then);
+    if (session && session.phase === 'result' && window.ADS) window.ADS.afterLesson(then);
     else then();
   }
   function goHome() { stopAudio(); resetRec(); view = 'home'; session = null; scrollTop = true; render(); }
